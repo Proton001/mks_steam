@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://c6v5jppvx8yi2"]
+
+[node name="Game" type="Node2D"]
+
+[node name="Label" type="Label" parent="."]
+offset_left = 613.0
+offset_top = 308.0
+offset_right = 653.0
+offset_bottom = 331.0
+text = "вы вошли в игру"

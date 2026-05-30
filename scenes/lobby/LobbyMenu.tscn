@@ -1,0 +1,90 @@
+[gd_scene load_steps=2 format=3 uid="uid://b21xqh3tj1x0a"]
+
+[ext_resource type="Script" uid="uid://dnjmcxjvgt34a" path="res://scripts/lobby_menu.gd" id="1_y80pl"]
+
+[node name="LobbyMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_y80pl")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+offset_right = 133.0
+offset_bottom = 192.0
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="TabContainer" type="TabContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+current_tab = 0
+
+[node name="CREATE" type="VBoxContainer" parent="MarginContainer/VBoxContainer/TabContainer"]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="LobbyNameEdit" type="LineEdit" parent="MarginContainer/VBoxContainer/TabContainer/CREATE"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VisibilityOption" type="OptionButton" parent="MarginContainer/VBoxContainer/TabContainer/CREATE"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MaxPlayersSlider" type="HSlider" parent="MarginContainer/VBoxContainer/TabContainer/CREATE"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MaxPlayersLabel" type="Label" parent="MarginContainer/VBoxContainer/TabContainer/CREATE"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CreateBtn" type="Button" parent="MarginContainer/VBoxContainer/TabContainer/CREATE"]
+layout_mode = 2
+text = "Создать лобби"
+
+[node name="SEARCH" type="VBoxContainer" parent="MarginContainer/VBoxContainer/TabContainer"]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/TabContainer/SEARCH"]
+layout_mode = 2
+
+[node name="SearchNameEdit" type="LineEdit" parent="MarginContainer/VBoxContainer/TabContainer/SEARCH/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+placeholder_text = "Введите имя лобби..."
+
+[node name="FreeSlotsOption" type="OptionButton" parent="MarginContainer/VBoxContainer/TabContainer/SEARCH/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SearchBtn" type="Button" parent="MarginContainer/VBoxContainer/TabContainer/SEARCH/HBoxContainer"]
+layout_mode = 2
+text = "🔍 Найти"
+
+[node name="LobbyList" type="ScrollContainer" parent="MarginContainer/VBoxContainer/TabContainer/SEARCH"]
+custom_minimum_size = Vector2(0, 400)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LobbyListVBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/TabContainer/SEARCH/LobbyList"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[connection signal="pressed" from="MarginContainer/VBoxContainer/TabContainer/CREATE/CreateBtn" to="." method="_on_create_btn_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/TabContainer/SEARCH/HBoxContainer/SearchBtn" to="." method="_on_search_btn_pressed"]

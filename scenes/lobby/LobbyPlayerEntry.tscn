@@ -1,0 +1,28 @@
+[gd_scene load_steps=2 format=3 uid="uid://cyuu2xgsvlbca"]
+
+[ext_resource type="Script" uid="uid://c5ae76t57mf6s" path="res://scripts/lobby_player_entry.gd" id="1_iauti"]
+
+[node name="LobbyPlayerEntry" type="HBoxContainer"]
+script = ExtResource("1_iauti")
+
+[node name="AvatarRect" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="PlayerName" type="Label" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "PlayerName "
+
+[node name="HostBadge" type="Label" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "👑 Хост"
+
+[node name="ReadyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "✅ Готов\" / \"⏳ Не готов"
