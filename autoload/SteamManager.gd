@@ -4,7 +4,6 @@ extends Node
 
 # ── Константы ───────────────────────────────────────────────
 const APP_ID: int = 480  # Тестовый ID Valve. Замени на свой при релизе.
-
 # ── Публичные данные ─────────────────────────────────────────
 var steam_id: int = 0
 var steam_username: String = ""
@@ -80,17 +79,23 @@ func _on_steam_lobby_created(connect: int, new_lobby_id: int) -> void:
 	lobby_id = new_lobby_id
 	Steam.setLobbyJoinable(lobby_id, true)
 
-	# Записываем метаданные — именно по ним фильтруется поиск
 	var name_to_set := _pending_lobby_name if _pending_lobby_name != "" \
 					   else steam_username
 	Steam.setLobbyData(lobby_id, "name", name_to_set)
 	Steam.setLobbyData(lobby_id, "max_players", str(lobby_members_max))
-	Steam.setLobbyData(lobby_id, "version", "1.0")  # фильтр по версии игры
+	Steam.setLobbyData(lobby_id, "version", "1.0")
 	Steam.allowP2PPacketRelay(true)
+
+	# ✅ Хост создаёт peer ЗДЕСЬ — сразу при создании лобби
+	var peer := SteamMultiplayerPeer.new()
+	var err := peer.create_host(0)
+	if err != OK:
+		push_error("Не удалось создать хост peer: %s" % err)
+		return
+	multiplayer.multiplayer_peer = peer
 
 	get_lobby_members()
 	emit_signal("lobby_created_ok", lobby_id)
-	print("Лобби создано: %s (%s)" % [name_to_set, lobby_id])
 
 
 # ════════════════════════════════════════════════════════════
@@ -123,14 +128,19 @@ func _on_steam_lobby_joined(joined_lobby_id: int, _perm: int, _locked: bool, res
 	if response == Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS:
 		lobby_id = joined_lobby_id
 		get_lobby_members()
-		# Подключаем SteamMultiplayerPeer как клиент
+
+		# ✅ Клиент создаёт peer ЗДЕСЬ — при входе в лобби
 		var peer := SteamMultiplayerPeer.new()
-		peer.create_client(Steam.getLobbyOwner(lobby_id), 0)
+		var host_steam_id: int = Steam.getLobbyOwner(lobby_id)
+		var err := peer.create_client(host_steam_id, 0)
+		if err != OK:
+			push_error("Не удалось создать клиент peer: %s" % err)
+			return
 		multiplayer.multiplayer_peer = peer
+
 		emit_signal("lobby_joined_ok", lobby_id)
 	else:
-		var reason := _chat_response_to_string(response)
-		emit_signal("lobby_join_failed", reason)
+		emit_signal("lobby_join_failed", _chat_response_to_string(response))
 
 
 # ════════════════════════════════════════════════════════════
@@ -209,8 +219,15 @@ func _on_steam_lobby_chat_update(lobby: int, change_id: int,
 	get_lobby_members()
 
 
-func _on_steam_lobby_data_update(_lobby: int, _member: int, _key: int) -> void:
+func _on_steam_lobby_data_update(updated_lobby: int, _member: int, _key: int) -> void:
+	if updated_lobby != lobby_id:
+		return
 	get_lobby_members()
+	# Клиент видит смену state → запускаем игру
+	if not is_host():
+		var state: String = Steam.getLobbyData(lobby_id, "state")
+		if state == "in_game":
+			emit_signal("game_started")
 
 
 func _on_persona_state_change(user_id: int, _flag: int) -> void:
@@ -224,16 +241,10 @@ func _on_persona_state_change(user_id: int, _flag: int) -> void:
 func start_game() -> void:
 	if not is_host():
 		return
-	# Закрываем лобби для новых входящих
 	Steam.setLobbyJoinable(lobby_id, false)
+	# Записываем state — клиенты получат колбэк lobby_data_update
 	Steam.setLobbyData(lobby_id, "state", "in_game")
-	# Хост создаёт MultiplayerPeer
-	var peer := SteamMultiplayerPeer.new()
-	peer.create_host(0)
-	multiplayer.multiplayer_peer = peer
 	emit_signal("game_started")
-	# Говорим всем клиентам перейти в игру через RPC
-	_notify_clients_game_start.rpc()
 
 
 @rpc("authority", "call_local", "reliable")

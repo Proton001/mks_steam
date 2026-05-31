@@ -1,6 +1,9 @@
-[gd_scene format=3 uid="uid://c6v5jppvx8yi2"]
+[gd_scene load_steps=2 format=3 uid="uid://c6v5jppvx8yi2"]
+
+[ext_resource type="Script" uid="uid://b0jln5312o2ax" path="res://scripts/game.gd" id="1_sul5r"]
 
 [node name="Game" type="Node2D"]
+script = ExtResource("1_sul5r")
 
 [node name="Label" type="Label" parent="."]
 offset_left = 613.0
@@ -8,3 +11,14 @@ offset_top = 308.0
 offset_right = 653.0
 offset_bottom = 331.0
 text = "вы вошли в игру"
+
+[node name="ColorRect" type="ColorRect" parent="."]
+offset_right = 2881.0
+offset_bottom = 1899.0
+color = Color(0.32941177, 0.30588236, 0.37254903, 1)
+
+[node name="Players" type="Node2D" parent="."]
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]
+_spawnable_scenes = PackedStringArray("uid://co881ot061i2m")
+spawn_path = NodePath("../Players")
